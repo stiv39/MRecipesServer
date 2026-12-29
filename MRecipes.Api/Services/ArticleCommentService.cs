@@ -37,8 +37,9 @@ public class ArticleCommentService : IArticleCommentService
         }
         catch (Exception)
         {
-            return false;
+            // TO DO: Handle it
         }
+            return false;
     }
 
     public async Task<bool> DeleteArticleCommentAsync(Guid id, CancellationToken cancellationToken)

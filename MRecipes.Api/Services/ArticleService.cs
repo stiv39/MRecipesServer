@@ -34,6 +34,7 @@ public class ArticleService : IArticleService
             .Include(a => a.Ingredients)
             .Include(a => a.Steps)
             .Include(a => a.Comments)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
 
@@ -44,6 +45,7 @@ public class ArticleService : IArticleService
           .Include(a => a.Image)
           .Include(a => a.Tags).ThenInclude(t => t.Tag)
           .OrderByDescending(a => a.DateAdded)
+          .AsSplitQuery()
           .ToListAsync(cancellationToken);
 
         if (searchTerm != null && searchTerm != "")

@@ -9,6 +9,9 @@ using System.Text.Json;
 
 namespace MRecipes.Api.Controllers;
 
+/// <summary>
+/// Provides info about articles
+/// </summary>
 [Route("/[controller]")]
 public class ArticlesController : ControllerBase
 {
@@ -26,6 +29,12 @@ public class ArticlesController : ControllerBase
         _articleMapper = articleMapper;
     }
 
+    /// <summary>
+    ///  Check if article exist and if yes return it
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
     [HttpGet("{id}")]
     public async Task<IActionResult> GetArticleById(Guid id, CancellationToken cancellationToken)
     {
