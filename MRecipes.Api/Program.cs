@@ -16,6 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(name: "MyCorsPolicy", policy => { policy.WithOrigins().AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader(); });
+   // options.AddPolicy(name: "MyCorsPolicy", policy => { policy.WithOrigins(builder.Configuration["Client:Url"]).AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader(); });
 });
 
 var jwtSettings = new JwtSettings();
@@ -63,10 +64,10 @@ builder.Services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
 
 builder.Services.AddControllers();
 
-builder.Services.AddControllers(cfg =>
-{
-    cfg.Filters.Add(typeof(ExceptionFilter));
-});
+//builder.Services.AddControllers(cfg =>
+//{
+//    cfg.Filters.Add(typeof(ExceptionFilter));
+//});
 
 
 builder.Services.AddEndpointsApiExplorer();
@@ -74,13 +75,16 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddDbContext<MRecipesDbContext>(options =>
 {
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("AzureSqlServerConnection"),
+        sqlServerOptions => sqlServerOptions.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null));
+    options.EnableDetailedErrors();
+    options.EnableSensitiveDataLogging();
 });
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
