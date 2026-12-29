@@ -58,7 +58,7 @@ public class ArticlesController : ControllerBase
         if (dtoParsed == null ||
            string.IsNullOrWhiteSpace(dtoParsed.Title) ||
            string.IsNullOrWhiteSpace(dtoParsed.Description) ||
-           string.IsNullOrWhiteSpace(dtoParsed.Ingredients) ||
+           !dtoParsed.Ingredients.Any(i => !string.IsNullOrWhiteSpace(i)) ||
            dtoParsed.Tags.Count <= 0 ||
            dtoParsed.Steps.Count <= 0
           )
@@ -79,7 +79,7 @@ public class ArticlesController : ControllerBase
         if (dtoParsed == null || Guid.Empty == dtoParsed.Id ||
             string.IsNullOrWhiteSpace(dtoParsed.Title) ||
            string.IsNullOrWhiteSpace(dtoParsed.Description) ||
-           string.IsNullOrWhiteSpace(dtoParsed.Ingredients) ||
+           !dtoParsed.Ingredients.Any(i => !string.IsNullOrWhiteSpace(i)) ||
            dtoParsed.Tags.Count <= 0 ||
            dtoParsed.Steps.Count <= 0
         )

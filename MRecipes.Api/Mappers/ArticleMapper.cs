@@ -21,9 +21,9 @@ public class ArticleMapper : IArticleMapper
             Image = article.Image == null ? null : Convert.ToBase64String(article.Image.Image),
             Author = article.Author.Name,
             DateAdded = article.DateAdded,
-            Ingredients = [.. article.Ingredients.Select(i => i.Name)],
+            Ingredients = [.. article.Ingredients.OrderBy(i => i.Position).Select(i => i.Name)],
             Tags = [.. article.Tags.Select(i => i.Tag.Name)],
-            Steps = [.. article.Steps.Select(i => i.Name)],
+            Steps = [.. article.Steps.OrderBy(s => s.Position).Select(i => i.Name)],
             ArticleComments = [.. article.Comments
                 .OrderByDescending(ac => ac.DateAdded)
                 .Select(c => new ArticleCommentDto

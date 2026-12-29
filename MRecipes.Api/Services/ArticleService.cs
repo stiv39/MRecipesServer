@@ -86,8 +86,8 @@ public class ArticleService : IArticleService
                 Id = id,
                 Title = dto.Title,
                 Description = dto.Description,
-                Steps = dto.Steps.Select(step => new Step { Name = step.Trim(), ArticleId = id }).ToList(),
-                Ingredients = dto.Ingredients.Split(",").Select(ingredient => new Ingredient { ArticleId = id, Name = ingredient.Trim() }).ToList(),
+                Steps = CreateSteps(dto.Steps, id),
+                Ingredients = CreateIngredients(dto.Ingredients, id),
                 DateAdded = DateTime.Now,
                 AuthorId = Guid.Parse("f0b3d7e5-c3d6-4f91-914d-877c1b63c1f5"),
                 Tags = articleTags
@@ -152,8 +152,8 @@ public class ArticleService : IArticleService
 
             articleFromDb.Title = dto.Title;
             articleFromDb.Description = dto.Description;
-            articleFromDb.Steps = dto.Steps.Select(step => new Step { Name = step.Trim(), ArticleId = articleFromDb.Id }).ToList();
-            articleFromDb.Ingredients = dto.Ingredients.Split(",").Select(ingredient => new Ingredient { ArticleId = articleFromDb.Id, Name = ingredient.Trim() }).ToList();
+            articleFromDb.Steps = CreateSteps(dto.Steps, articleFromDb.Id);
+            articleFromDb.Ingredients = CreateIngredients(dto.Ingredients, articleFromDb.Id);
             articleFromDb.Tags = articleTags;
 
             _dbContext.SaveChanges();
@@ -196,6 +196,21 @@ public class ArticleService : IArticleService
     public async Task<List<Tag>> GetArticleTagsAsync(CancellationToken cancellationToken)
     {
         return await _dbContext.Tags.ToListAsync(cancellationToken);
+    }
+
+    private static List<Step> CreateSteps(List<string> steps, Guid articleId)
+    {
+        return steps
+            .Select((step, index) => new Step { ArticleId = articleId, Name = step.Trim(), Position = index })
+            .ToList();
+    }
+
+    private static List<Ingredient> CreateIngredients(List<string> ingredients, Guid articleId)
+    {
+        return ingredients
+            .Where(ingredient => !string.IsNullOrWhiteSpace(ingredient))
+            .Select((ingredient, index) => new Ingredient { ArticleId = articleId, Name = ingredient.Trim(), Position = index })
+            .ToList();
     }
 
     private static async Task<byte[]> GetBytesAsync(IFormFile file, CancellationToken cancellationToken)

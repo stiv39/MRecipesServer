@@ -22,6 +22,12 @@ builder.Services.AddCors(options =>
 var jwtSettings = new JwtSettings();
 builder.Configuration.Bind(JwtSettings.SectionName, jwtSettings);
 
+// The secret is not stored in appsettings.json, so fail at startup instead of on every request
+if (string.IsNullOrWhiteSpace(jwtSettings.Secret))
+{
+    throw new InvalidOperationException("JwtSettings:Secret is not configured. Set the JwtSettings__Secret environment variable.");
+}
+
 builder.Services.AddSingleton(Options.Create(jwtSettings));
 
 builder.Services.AddAuthentication(x =>

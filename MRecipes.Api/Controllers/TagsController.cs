@@ -32,8 +32,13 @@ public class TagsController : ControllerBase
     [Authorize]
     [RequiresClaim(ClaimTypes.Role, "Admin")]
     [HttpPost]
-    public async Task<IActionResult> CreateTag(TagDto tagDto, CancellationToken cancellationToken)
+    public async Task<IActionResult> CreateTag([FromBody] TagDto tagDto, CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(tagDto?.Name))
+        {
+            return BadRequest("Tag name is required");
+        }
+
         await _tagService.CreateNewTagAsync(tagDto, cancellationToken);
         return Ok();
     }
@@ -41,8 +46,13 @@ public class TagsController : ControllerBase
     [Authorize]
     [RequiresClaim(ClaimTypes.Role, "Admin")]
     [HttpPut]
-    public async Task<IActionResult> UpdateTag(TagDto tagDto, CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateTag([FromBody] TagDto tagDto, CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(tagDto?.Name))
+        {
+            return BadRequest("Tag name is required");
+        }
+
         await _tagService.UpdateTagAsync(tagDto, cancellationToken);
         return Ok();
     }

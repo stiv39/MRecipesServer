@@ -396,3 +396,8 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# Local SQLite databases
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

@@ -362,6 +362,9 @@ namespace MRecipes.Api.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ArticleId");
@@ -373,187 +376,218 @@ namespace MRecipes.Api.Persistence.Migrations
                         {
                             Id = new Guid("d90121cb-4ca8-48ca-a420-2d2cc0499e94"),
                             ArticleId = new Guid("a2c30491-5461-4e7f-b13d-d1d9d268206f"),
-                            Name = "250 g predvareného cíceru"
+                            Name = "250 g predvareného cíceru",
+                            Position = 0
                         },
                         new
                         {
                             Id = new Guid("fbfe6ead-90fe-46da-b426-89b37d0961d2"),
                             ArticleId = new Guid("a2c30491-5461-4e7f-b13d-d1d9d268206f"),
-                            Name = "60 g sezamovej pasty"
+                            Name = "60 g sezamovej pasty",
+                            Position = 1
                         },
                         new
                         {
                             Id = new Guid("6f967387-8440-477c-8cfc-03b0fb486400"),
                             ArticleId = new Guid("a2c30491-5461-4e7f-b13d-d1d9d268206f"),
-                            Name = "40 g nakrájaných olív Kalamata (ja som použila olivy Kalamata K-Favourites, ktoré nájdete v Kauflande)"
+                            Name = "40 g nakrájaných olív Kalamata (ja som použila olivy Kalamata K-Favourites, ktoré nájdete v Kauflande)",
+                            Position = 2
                         },
                         new
                         {
                             Id = new Guid("d7ba4c9e-59d0-4fb8-8dbf-84e82493fac9"),
                             ArticleId = new Guid("a2c30491-5461-4e7f-b13d-d1d9d268206f"),
-                            Name = "25 ml šťavy z citróna"
+                            Name = "25 ml šťavy z citróna",
+                            Position = 3
                         },
                         new
                         {
                             Id = new Guid("2c4f52b1-fe04-44b9-9292-ee0912bd10e5"),
                             ArticleId = new Guid("a2c30491-5461-4e7f-b13d-d1d9d268206f"),
-                            Name = "1 - 2 strúčiky cesnaku"
+                            Name = "1 - 2 strúčiky cesnaku",
+                            Position = 4
                         },
                         new
                         {
                             Id = new Guid("5a7921f1-e780-4049-832c-84fc712cb2c7"),
                             ArticleId = new Guid("a2c30491-5461-4e7f-b13d-d1d9d268206f"),
-                            Name = "2 PL studenej vody'"
+                            Name = "2 PL studenej vody'",
+                            Position = 5
                         },
                         new
                         {
                             Id = new Guid("3c53ed3a-11cf-472c-a421-32f72ad9f024"),
                             ArticleId = new Guid("a2c30491-5461-4e7f-b13d-d1d9d268206f"),
-                            Name = "1 PL panenského olivového oleja"
+                            Name = "1 PL panenského olivového oleja",
+                            Position = 6
                         },
                         new
                         {
                             Id = new Guid("1e4e7748-b8ff-4842-890f-241feda19c18"),
                             ArticleId = new Guid("a2c30491-5461-4e7f-b13d-d1d9d268206f"),
-                            Name = "1/2 ČL rímskej rasce"
+                            Name = "1/2 ČL rímskej rasce",
+                            Position = 7
                         },
                         new
                         {
                             Id = new Guid("b6bcb6d1-ed42-4f75-98d4-9b1cbf26bd25"),
                             ArticleId = new Guid("a2c30491-5461-4e7f-b13d-d1d9d268206f"),
-                            Name = "soľ a čierne korenie"
+                            Name = "soľ a čierne korenie",
+                            Position = 8
                         },
                         new
                         {
                             Id = new Guid("51d790d0-6423-4933-aca4-cd8610cee18a"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "300 g ryže arborio"
+                            Name = "300 g ryže arborio",
+                            Position = 0
                         },
                         new
                         {
                             Id = new Guid("e859110a-b49f-4fd3-9385-14b86080bb00"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "1 cibuľa"
+                            Name = "1 cibuľa",
+                            Position = 1
                         },
                         new
                         {
                             Id = new Guid("bdbdcfbf-c732-4834-8a42-906f09795b25"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "200 ml bieleho suchého vína"
+                            Name = "200 ml bieleho suchého vína",
+                            Position = 2
                         },
                         new
                         {
                             Id = new Guid("7565ec28-fca8-4ed1-8d81-04ecd6ec8fe7"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "300 ml paradajkového pretlaku/passaty"
+                            Name = "300 ml paradajkového pretlaku/passaty",
+                            Position = 3
                         },
                         new
                         {
                             Id = new Guid("911fbbfe-d5fa-4432-8ae7-438af60362dd"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "700 ml vývaru/vody"
+                            Name = "700 ml vývaru/vody",
+                            Position = 4
                         },
                         new
                         {
                             Id = new Guid("0d38ad4a-0a72-46db-96d8-76756e4db844"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "3 plátky masla"
+                            Name = "3 plátky masla",
+                            Position = 5
                         },
                         new
                         {
                             Id = new Guid("00c33344-93f5-4e9f-8c68-e08711335f46"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "100 g parmezánu"
+                            Name = "100 g parmezánu",
+                            Position = 6
                         },
                         new
                         {
                             Id = new Guid("c4ebe4dc-ac2b-4dbd-b072-39a88438ea13"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "panenský olivový olej"
+                            Name = "panenský olivový olej",
+                            Position = 7
                         },
                         new
                         {
                             Id = new Guid("fd71ad43-ee76-4280-88d7-07ad43637d9d"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "soľ a čierne korenie"
+                            Name = "soľ a čierne korenie",
+                            Position = 8
                         },
                         new
                         {
                             Id = new Guid("0fef96f9-5be9-445e-acd9-15267635aab8"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "sušená bazalka"
+                            Name = "sušená bazalka",
+                            Position = 9
                         },
                         new
                         {
                             Id = new Guid("503c08e8-e29a-4ecf-998e-4769e18fb82c"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "sušené oregano"
+                            Name = "sušené oregano",
+                            Position = 10
                         },
                         new
                         {
                             Id = new Guid("f05ae3d1-46c6-45e0-a9c4-d7eb77f7df6e"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "hrsť čerstvej bazalky"
+                            Name = "hrsť čerstvej bazalky",
+                            Position = 11
                         },
                         new
                         {
                             Id = new Guid("12979312-e281-4f56-bf48-c2c04e6c5c03"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "500 g cherry paradajok"
+                            Name = "500 g cherry paradajok",
+                            Position = 12
                         },
                         new
                         {
                             Id = new Guid("fccf5ca7-1762-4d9e-987e-0cc5fa1bc266"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "4 strúčiky cesnaku"
+                            Name = "4 strúčiky cesnaku",
+                            Position = 13
                         },
                         new
                         {
                             Id = new Guid("033be4b3-1828-43b8-8350-53787085f678"),
                             ArticleId = new Guid("b83ebc52-d646-4ab1-94df-72582f0d8c5a"),
-                            Name = "500 g cherry paradajok"
+                            Name = "500 g cherry paradajok",
+                            Position = 0
                         },
                         new
                         {
                             Id = new Guid("ca1e32c0-61a5-4129-ba54-63e7369bf771"),
                             ArticleId = new Guid("b83ebc52-d646-4ab1-94df-72582f0d8c5a"),
-                            Name = "7 PL panenského olivového oleja"
+                            Name = "7 PL panenského olivového oleja",
+                            Position = 1
                         },
                         new
                         {
                             Id = new Guid("e987548c-2766-4aeb-9998-b9e54247deb5"),
                             ArticleId = new Guid("b83ebc52-d646-4ab1-94df-72582f0d8c5a"),
-                            Name = "3 strúčiky cesnaku"
+                            Name = "3 strúčiky cesnaku",
+                            Position = 2
                         },
                         new
                         {
                             Id = new Guid("62dc5b90-ea8d-4e46-9b4f-3410ea27a88d"),
                             ArticleId = new Guid("b83ebc52-d646-4ab1-94df-72582f0d8c5a"),
-                            Name = "1 bageta alebo iné pečivo (pre verziu bez lepku odporúčam použiť 1 balenie bezlepkových svetlých žemlí K-free, ktoré nájdete v Kauflande)"
+                            Name = "1 bageta alebo iné pečivo (pre verziu bez lepku odporúčam použiť 1 balenie bezlepkových svetlých žemlí K-free, ktoré nájdete v Kauflande)",
+                            Position = 3
                         },
                         new
                         {
                             Id = new Guid("43da2dfb-40d1-4edb-b21a-803fe08a7a70"),
                             ArticleId = new Guid("b83ebc52-d646-4ab1-94df-72582f0d8c5a"),
-                            Name = "mozzarella"
+                            Name = "mozzarella",
+                            Position = 4
                         },
                         new
                         {
                             Id = new Guid("fc008f36-6661-4e13-aa8c-6cd62e882d2a"),
                             ArticleId = new Guid("b83ebc52-d646-4ab1-94df-72582f0d8c5a"),
-                            Name = "bazalkové pesto"
+                            Name = "bazalkové pesto",
+                            Position = 5
                         },
                         new
                         {
                             Id = new Guid("299d18b8-ff83-43a4-b622-a1ace5d93ca1"),
                             ArticleId = new Guid("b83ebc52-d646-4ab1-94df-72582f0d8c5a"),
-                            Name = "hrsť lístkov bazalky"
+                            Name = "hrsť lístkov bazalky",
+                            Position = 6
                         },
                         new
                         {
                             Id = new Guid("26506aa6-4fe5-4930-b511-243a6e1eb04f"),
                             ArticleId = new Guid("b83ebc52-d646-4ab1-94df-72582f0d8c5a"),
-                            Name = "soľ a čierne korenie"
+                            Name = "soľ a čierne korenie",
+                            Position = 7
                         });
                 });
 
@@ -570,6 +604,9 @@ namespace MRecipes.Api.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ArticleId");
@@ -581,55 +618,64 @@ namespace MRecipes.Api.Persistence.Migrations
                         {
                             Id = new Guid("0573d544-0735-4699-9288-923fca5a1215"),
                             ArticleId = new Guid("a2c30491-5461-4e7f-b13d-d1d9d268206f"),
-                            Name = "Predvarený cícer z konzervy prepláchneme, preložíme do hrnca, zalejeme vodou, jemne osolíme a privedieme do varu. Keď začne vrieť, znížime teplotu a prikrytý varíme približne 20 minút. Mäkký cícer prepláchneme studenou vodou a zbavíme šupiek. Presypeme ho do výkonného mixéra a pridáme k nemu ostatné ingrediencie na hummus. Vymixujeme dohladka a v prípade potreby pridáme trochu vody. Dochutíme soľou, čiernym korením a citrónovou šťavou."
+                            Name = "Predvarený cícer z konzervy prepláchneme, preložíme do hrnca, zalejeme vodou, jemne osolíme a privedieme do varu. Keď začne vrieť, znížime teplotu a prikrytý varíme približne 20 minút. Mäkký cícer prepláchneme studenou vodou a zbavíme šupiek. Presypeme ho do výkonného mixéra a pridáme k nemu ostatné ingrediencie na hummus. Vymixujeme dohladka a v prípade potreby pridáme trochu vody. Dochutíme soľou, čiernym korením a citrónovou šťavou.",
+                            Position = 0
                         },
                         new
                         {
                             Id = new Guid("81cefcb4-35c9-44db-886e-82dd693684e5"),
                             ArticleId = new Guid("a2c30491-5461-4e7f-b13d-d1d9d268206f"),
-                            Name = "Hummus pred podávaním ochutíme trochou mletej červenej papriky, pokvapkáme olivovým olejom a ozdobíme nakrájanou cibuľou, paradajkami, kolieskami uhorky a hrsťou zelených a čiernych olív. Servírujeme s plátkami citróna, slanými krekrami a výberom rôznych salám a syrov."
+                            Name = "Hummus pred podávaním ochutíme trochou mletej červenej papriky, pokvapkáme olivovým olejom a ozdobíme nakrájanou cibuľou, paradajkami, kolieskami uhorky a hrsťou zelených a čiernych olív. Servírujeme s plátkami citróna, slanými krekrami a výberom rôznych salám a syrov.",
+                            Position = 1
                         },
                         new
                         {
                             Id = new Guid("a1f6ae40-7b14-4d6e-ad0c-5c1f68a58d14"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "Paradajky nakrájame na štvrtiny a vložíme do misky. Pokvapkáme ich olivovým olejom (cca 5 PL panenského olivového oleja), pridáme prelisované strúčiky cesnaku a ochutíme soľou a čiernym korením. Premiešame lyžicou a necháme pár minút odležať. Následne celú zmes preložíme na plech vyložený papierom na pečenie a vložíme do rúry vyhriatej na 200 °C. Pečieme 25 minút."
+                            Name = "Paradajky nakrájame na štvrtiny a vložíme do misky. Pokvapkáme ich olivovým olejom (cca 5 PL panenského olivového oleja), pridáme prelisované strúčiky cesnaku a ochutíme soľou a čiernym korením. Premiešame lyžicou a necháme pár minút odležať. Následne celú zmes preložíme na plech vyložený papierom na pečenie a vložíme do rúry vyhriatej na 200 °C. Pečieme 25 minút.",
+                            Position = 0
                         },
                         new
                         {
                             Id = new Guid("dee57e82-d47b-4638-961d-c47ecbe335f5"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "V menšom hrnci zohrejeme kurací alebo zeleninový vývar. Ak vývar nemáte, môžete použiť aj vodu - do menšieho hrnca dajte zohriať 700 ml vody a keď bude horúca, pridajte do nej lyžičku soli a dobre premiešajte. Vývar, prípadne vodu zohrievame preto, aby mali podobnú teplotu ako ryža. Vďaka tomu sa nezastaví proces varenia a budete mať rizoto presne také, aké má byť - krémové a neskutočne dobré."
+                            Name = "V menšom hrnci zohrejeme kurací alebo zeleninový vývar. Ak vývar nemáte, môžete použiť aj vodu - do menšieho hrnca dajte zohriať 700 ml vody a keď bude horúca, pridajte do nej lyžičku soli a dobre premiešajte. Vývar, prípadne vodu zohrievame preto, aby mali podobnú teplotu ako ryža. Vďaka tomu sa nezastaví proces varenia a budete mať rizoto presne také, aké má byť - krémové a neskutočne dobré.",
+                            Position = 1
                         },
                         new
                         {
                             Id = new Guid("eeab537e-cb20-45c2-8d7a-d4386e4e57b7"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "Kým sa vývar/voda zohrieva, zohrejeme si v hlbokej panvici olivový olej, pridáme nadrobno nasekanú cibuľu a opečieme dosklovita. Prisypeme nepremytú ryžu arborio (môžete použiť aj carnaroli ryžu) a poriadne premiešame, aby sa ryža obalila vo vrstve oleja. Opekáme cca 4 minúty, pričom ryžu pravidelne premiešavame. Prilejeme víno a za občasného miešania privedieme do varu. Varíme cca 2 minúty, kým sa víno neodparí."
+                            Name = "Kým sa vývar/voda zohrieva, zohrejeme si v hlbokej panvici olivový olej, pridáme nadrobno nasekanú cibuľu a opečieme dosklovita. Prisypeme nepremytú ryžu arborio (môžete použiť aj carnaroli ryžu) a poriadne premiešame, aby sa ryža obalila vo vrstve oleja. Opekáme cca 4 minúty, pričom ryžu pravidelne premiešavame. Prilejeme víno a za občasného miešania privedieme do varu. Varíme cca 2 minúty, kým sa víno neodparí.",
+                            Position = 2
                         },
                         new
                         {
                             Id = new Guid("3575dcc5-1799-4999-817e-ce6958eccea5"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "Prilejeme paradajkový pretlak/passatu a dobre premiešame. Znížime teplotu na stredný plameň, pridáme naberačku teplého vývaru alebo osolenej vody a pravidelne miešame, kým sa voda nevstrebe. Pokračujeme v postupnom pridávaní vody a zakaždým premiešavame, kým sa voda nevstrebe a ryža sa neuvarí al dente. Ryža je hotová vtedy, keď je obklopená krémovou tekutinou a po ochutnaní je jemne chrumkavá. Celý proces varenia trvá cca 25 minút."
+                            Name = "Prilejeme paradajkový pretlak/passatu a dobre premiešame. Znížime teplotu na stredný plameň, pridáme naberačku teplého vývaru alebo osolenej vody a pravidelne miešame, kým sa voda nevstrebe. Pokračujeme v postupnom pridávaní vody a zakaždým premiešavame, kým sa voda nevstrebe a ryža sa neuvarí al dente. Ryža je hotová vtedy, keď je obklopená krémovou tekutinou a po ochutnaní je jemne chrumkavá. Celý proces varenia trvá cca 25 minút.",
+                            Position = 3
                         },
                         new
                         {
                             Id = new Guid("fdadd3d8-990b-470c-9ad4-ddba8d662fca"),
                             ArticleId = new Guid("11d5122f-8e94-485a-bf2c-8c432b254cc3"),
-                            Name = "Rizoto stiahneme zo sporáka, pridáme k nemu plátky masla a nastrúhaný parmezán a vareškou jemne premiešame. Podľa potreby dochutíme soľou, čiernym korením, trochou sušeného oregana a bazalky. Rizoto servírujeme v hlbokých tanieroch, navrch dáme pečené paradajky a ozdobíme lístkami čerstvej bazalky. Rizoto podávame hneď po uvarení, vtedy chutí najlepšie, s pohárom bieleho vína priam dokonale!"
+                            Name = "Rizoto stiahneme zo sporáka, pridáme k nemu plátky masla a nastrúhaný parmezán a vareškou jemne premiešame. Podľa potreby dochutíme soľou, čiernym korením, trochou sušeného oregana a bazalky. Rizoto servírujeme v hlbokých tanieroch, navrch dáme pečené paradajky a ozdobíme lístkami čerstvej bazalky. Rizoto podávame hneď po uvarení, vtedy chutí najlepšie, s pohárom bieleho vína priam dokonale!",
+                            Position = 4
                         },
                         new
                         {
                             Id = new Guid("40c1a039-5e1d-47a5-8d5a-7d45d55c3db4"),
                             ArticleId = new Guid("b83ebc52-d646-4ab1-94df-72582f0d8c5a"),
-                            Name = "Paradajky nakrájame na menšie kúsky a vložíme do misky. Zalejeme ich olivovým olejom, pridáme prelisované strúčiky cesnaku, ochutíme soľou a čiernym korením a dobre premiešame. Necháme pár minút postáť. Následne paradajky preložíme na plech vyložený papierom na pečenie a vložíme do rúry vyhriatej na 200 °C. Pečieme približne 30 minút, kým nezmäknú."
+                            Name = "Paradajky nakrájame na menšie kúsky a vložíme do misky. Zalejeme ich olivovým olejom, pridáme prelisované strúčiky cesnaku, ochutíme soľou a čiernym korením a dobre premiešame. Necháme pár minút postáť. Následne paradajky preložíme na plech vyložený papierom na pečenie a vložíme do rúry vyhriatej na 200 °C. Pečieme približne 30 minút, kým nezmäknú.",
+                            Position = 0
                         },
                         new
                         {
                             Id = new Guid("1a8b7431-2103-4fa4-9ccb-82dd2af5e185"),
                             ArticleId = new Guid("b83ebc52-d646-4ab1-94df-72582f0d8c5a"),
-                            Name = "Bagetu alebo iné pečivo nakrájame na približne rovnaké kúsky. Ak použijete bezlepkové svetlé žemle K-free od Kauflandu, prekrojte ich na polovicu. Jednotlivé kúsky potrieme zvyšným olivovým olejom, ktorý zostal v miske a opečieme na grile, panvici alebo vložíme na 10 minút do rúry. Chrumkavé pečivo potrieme pestom, na to dáme plátok mozzarelly, grilované paradajky a lístky čerstvej bazalky."
+                            Name = "Bagetu alebo iné pečivo nakrájame na približne rovnaké kúsky. Ak použijete bezlepkové svetlé žemle K-free od Kauflandu, prekrojte ich na polovicu. Jednotlivé kúsky potrieme zvyšným olivovým olejom, ktorý zostal v miske a opečieme na grile, panvici alebo vložíme na 10 minút do rúry. Chrumkavé pečivo potrieme pestom, na to dáme plátok mozzarelly, grilované paradajky a lístky čerstvej bazalky.",
+                            Position = 1
                         });
                 });
 
