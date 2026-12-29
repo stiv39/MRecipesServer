@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using MRecipes.Api.Contracts;
 using MRecipes.Api.Identity;
 using MRecipes.Api.Mappers;
@@ -9,6 +10,7 @@ using System.Text.Json;
 
 namespace MRecipes.Api.Controllers;
 
+[ApiController]
 [Route("/[controller]")]
 public class ArticlesController : ControllerBase
 {
@@ -42,7 +44,7 @@ public class ArticlesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetArticles(string searchTerm, string tags, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetArticles(string? searchTerm, string? tags, CancellationToken cancellationToken)
     {
         var articles = await _articleService.GetArticlesAsync(searchTerm, tags, cancellationToken);
 
@@ -52,44 +54,34 @@ public class ArticlesController : ControllerBase
     [Authorize]
     [RequiresClaim(ClaimTypes.Role, "Admin")]
     [HttpPost]
-    public async Task<IActionResult> CreateArticle([FromForm] IFormFile image, [FromForm] string dto, CancellationToken cancellationToken)
+    public async Task<IActionResult> CreateArticle([FromForm] IFormFile? image, [FromForm] string dto, CancellationToken cancellationToken)
     {
-        var dtoParsed = JsonSerializer.Deserialize<AddArticleDto>(dto);
-        if (dtoParsed == null ||
-           string.IsNullOrWhiteSpace(dtoParsed.Title) ||
-           string.IsNullOrWhiteSpace(dtoParsed.Description) ||
-           !dtoParsed.Ingredients.Any(i => !string.IsNullOrWhiteSpace(i)) ||
-           dtoParsed.Tags.Count <= 0 ||
-           dtoParsed.Steps.Count <= 0
-          )
+        var dtoParsed = ParseDto<AddArticleDto>(dto);
+
+        var error = await ValidateArticleAsync(dtoParsed, image, cancellationToken);
+        if (error != null)
         {
-            return BadRequest("Fill all mandatory fields");
+            return BadRequest(error);
         }
 
-        var result = await _articleService.CreateArticleAsync(dtoParsed, image, cancellationToken);
-
-        return result != null ? Ok(result) : BadRequest();
+        return Ok(await _articleService.CreateArticleAsync(dtoParsed!, image, cancellationToken));
     }
 
     [Authorize(Policy = IdentityData.RoleUserPolicyName)]
     [HttpPut]
-    public async Task<IActionResult> UpdateArticle([FromForm] IFormFile image, [FromForm] string dto, CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateArticle([FromForm] IFormFile? image, [FromForm] string dto, CancellationToken cancellationToken)
     {
-        var dtoParsed = JsonSerializer.Deserialize<UpdateArticleDto>(dto);
-        if (dtoParsed == null || Guid.Empty == dtoParsed.Id ||
-            string.IsNullOrWhiteSpace(dtoParsed.Title) ||
-           string.IsNullOrWhiteSpace(dtoParsed.Description) ||
-           !dtoParsed.Ingredients.Any(i => !string.IsNullOrWhiteSpace(i)) ||
-           dtoParsed.Tags.Count <= 0 ||
-           dtoParsed.Steps.Count <= 0
-        )
+        var dtoParsed = ParseDto<UpdateArticleDto>(dto);
+
+        var error = await ValidateArticleAsync(dtoParsed, image, cancellationToken);
+        if (error != null)
         {
-            return BadRequest("Fill all mandatory fields");
+            return BadRequest(error);
         }
 
-        var result = await _articleService.UpdateArticleAsync(dtoParsed, image, cancellationToken);
+        var result = await _articleService.UpdateArticleAsync(dtoParsed!, image, cancellationToken);
 
-        return result ? Ok() : BadRequest();
+        return result ? Ok() : NotFound();
     }
 
     [Authorize(Policy = IdentityData.RoleUserPolicyName)]
@@ -98,15 +90,16 @@ public class ArticlesController : ControllerBase
     {
         var result = await _articleService.DeleteArticleAsync(id, cancellationToken);
 
-        return result ? NoContent() : BadRequest();
+        return result ? NoContent() : NotFound();
     }
 
+    [EnableRateLimiting(RateLimitPolicies.Comments)]
     [HttpPost("comment")]
     public async Task<IActionResult> CreateArticleComment([FromBody] ArticleCommentRequest request, CancellationToken cancellationToken)
     {
         var result = await _articleCommentService.CreateArticleCommentAsync(request, cancellationToken);
 
-        return result ? Ok() : BadRequest();
+        return result ? Ok() : NotFound();
     }
 
     [Authorize(Policy = IdentityData.RoleUserPolicyName)]
@@ -115,6 +108,54 @@ public class ArticlesController : ControllerBase
     {
         var result = await _articleCommentService.DeleteArticleCommentAsync(id, cancellationToken);
 
-        return result ? NoContent() : BadRequest();
+        return result ? NoContent() : NotFound();
+    }
+
+    private static T? ParseDto<T>(string dto) where T : class
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<T>(dto);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private async Task<string?> ValidateArticleAsync(AddArticleDto? dto, IFormFile? image, CancellationToken cancellationToken)
+    {
+        if (dto == null)
+        {
+            return "Invalid recipe data";
+        }
+
+        // The lists can be null when the JSON contains an explicit null
+        if (string.IsNullOrWhiteSpace(dto.Title) ||
+            string.IsNullOrWhiteSpace(dto.Description) ||
+            !HasText(dto.Ingredients) ||
+            !HasText(dto.Steps) ||
+            !HasText(dto.Tags))
+        {
+            return "Fill all mandatory fields";
+        }
+
+        var unknownTags = await _articleService.GetUnknownTagsAsync(dto.Tags, cancellationToken);
+        if (unknownTags.Count > 0)
+        {
+            return $"Unknown tags: {string.Join(", ", unknownTags)}";
+        }
+
+        if (image != null && !await ImageValidator.IsImageAsync(image, cancellationToken))
+        {
+            return "Image must be a JPEG, PNG, GIF or WebP file";
+        }
+
+        return null;
+    }
+
+    private static bool HasText(List<string>? values)
+    {
+        return values != null && values.Any(value => !string.IsNullOrWhiteSpace(value));
     }
 }

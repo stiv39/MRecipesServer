@@ -8,7 +8,7 @@ using System.Security.Claims;
 
 namespace MRecipes.Api.Controllers;
 
-
+[ApiController]
 [Route("/[controller]")]
 public class TagsController : ControllerBase
 {
@@ -53,8 +53,9 @@ public class TagsController : ControllerBase
             return BadRequest("Tag name is required");
         }
 
-        await _tagService.UpdateTagAsync(tagDto, cancellationToken);
-        return Ok();
+        var result = await _tagService.UpdateTagAsync(tagDto, cancellationToken);
+
+        return result ? Ok() : NotFound();
     }
 
     [Authorize]
@@ -62,7 +63,8 @@ public class TagsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteTag(Guid id, CancellationToken cancellationToken)
     {
-        await _tagService.DeleteTagAsync(id, cancellationToken);
-        return Ok();
+        var result = await _tagService.DeleteTagAsync(id, cancellationToken);
+
+        return result ? Ok() : NotFound();
     }
 }

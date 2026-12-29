@@ -10,6 +10,7 @@ using MRecipes.Api.Persistence;
 using MRecipes.Api.Services;
 using System.Security.Claims;
 using System.Text;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -71,8 +72,21 @@ builder.Services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddControllers(cfg =>
 {
     cfg.Filters.Add(typeof(ExceptionFilter));
+})
+.AddJsonOptions(options =>
+{
+    // Keeps internal type names out of the 400 responses for malformed JSON
+    options.AllowInputFormatterExceptionMessages = false;
 });
 
+// Anyone can comment without logging in, so limit how often one address can do it
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(RateLimitPolicies.Comments, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(5) }));
+});
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -97,6 +111,8 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseRateLimiter();
 
 app.MapControllers();
 

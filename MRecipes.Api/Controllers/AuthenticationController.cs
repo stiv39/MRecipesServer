@@ -8,6 +8,7 @@ using MRecipes.Api.Services;
 
 namespace MRecipes.Api.Controllers;
 
+[ApiController]
 [AllowAnonymous]
 [Route("/[controller]")]
 public class AuthenticationController : ControllerBase
@@ -26,7 +27,15 @@ public class AuthenticationController : ControllerBase
     [HttpPost("/register")]
     public async Task<IActionResult> Register([FromBody] Contracts.RegisterDto request, CancellationToken cancellationToken)
     {
-        var existingUser = await _dbContext.Users.FirstOrDefaultAsync(u => u.Email == request.Email || u.Name == request.Name);
+        if (request.BirthDate > DateOnly.FromDateTime(DateTime.Today))
+        {
+            return BadRequest("Birth date cannot be in the future");
+        }
+
+        var name = request.Name.Trim();
+        var email = request.Email.Trim().ToLowerInvariant();
+
+        var existingUser = await _dbContext.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == email || u.Name == name, cancellationToken);
 
         if (existingUser != null)
         {
@@ -39,9 +48,9 @@ public class AuthenticationController : ControllerBase
         var user = new User
         {
             Id = id,
-            Email = request.Email,
-            Name = request.Name,
-            BirthDate = request.BirthDate,
+            Email = email,
+            Name = name,
+            BirthDate = request.BirthDate!.Value,
             PasswordHash = hash,
             PasswordSalt = salt,
             Role = UserRole.User 
@@ -56,18 +65,25 @@ public class AuthenticationController : ControllerBase
     [HttpPost("/login")]
     public async Task<IActionResult> Login([FromBody] LoginDto dto, CancellationToken cancellationToken)
     {
-        var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == dto.Email.ToLower(), cancellationToken);
+        var email = dto.Email.Trim().ToLowerInvariant();
+        var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == email, cancellationToken);
 
-        if(user == null)
+        bool passwordIsValid;
+        if (user == null)
         {
-            return NotFound();
+            // Hash anyway, so the response time does not reveal that the email is unknown
+            _passwordService.EncryptPassword(dto.Password, out _);
+            passwordIsValid = false;
+        }
+        else
+        {
+            passwordIsValid = _passwordService.VerifyPassword(dto.Password, user.PasswordHash, user.PasswordSalt);
         }
 
-        if (user.Role == UserRole.User) { return Unauthorized(); }
-
-        if(!_passwordService.VerifyPassword(dto.Password, user.PasswordHash, user.PasswordSalt))
+        // Same response for every reason, so it does not reveal which emails are registered
+        if (user == null || !passwordIsValid || user.Role != UserRole.Admin)
         {
-            return BadRequest("Wrong credentials");
+            return Unauthorized();
         }
 
         var token = _tokenGenerator.GenerateToken(user);

@@ -9,11 +9,12 @@ namespace MRecipes.Api.Services;
 public interface IArticleService
 {
     Task<Article?> GetArticleByIdAsync(Guid id, CancellationToken cancellationToken);
-    Task<List<Article>> GetArticlesAsync(string searchTerm, string tags, CancellationToken cancellationToken);
-    Task<Guid?> CreateArticleAsync(AddArticleDto dto, IFormFile? formFile, CancellationToken cancellationToken);
+    Task<List<Article>> GetArticlesAsync(string? searchTerm, string? tags, CancellationToken cancellationToken);
+    Task<Guid> CreateArticleAsync(AddArticleDto dto, IFormFile? formFile, CancellationToken cancellationToken);
     Task<bool> UpdateArticleAsync(UpdateArticleDto dto, IFormFile? formFile, CancellationToken cancellationToken);
     Task<bool> DeleteArticleAsync(Guid id, CancellationToken cancellationToken);
     Task<List<Tag>> GetArticleTagsAsync(CancellationToken cancellationToken);
+    Task<List<string>> GetUnknownTagsAsync(List<string> tags, CancellationToken cancellationToken);
 }
 
 public class ArticleService : IArticleService
@@ -37,7 +38,7 @@ public class ArticleService : IArticleService
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
 
-    public async Task<List<Article>> GetArticlesAsync(string searchTerm, string tags, CancellationToken cancellationToken)
+    public async Task<List<Article>> GetArticlesAsync(string? searchTerm, string? tags, CancellationToken cancellationToken)
     {
         var articles = await _dbContext.Articles
           .Include(a => a.Author)
@@ -60,137 +61,83 @@ public class ArticleService : IArticleService
         return articles;
     }
 
-    public async Task<Guid?> CreateArticleAsync(AddArticleDto dto, IFormFile? formFile, CancellationToken cancellationToken)
+    public async Task<Guid> CreateArticleAsync(AddArticleDto dto, IFormFile? formFile, CancellationToken cancellationToken)
     {
-        try
+        var id = Guid.NewGuid();
+
+        var articleToAdd = new Article
         {
-            // Create new id for new article
-            var id = Guid.NewGuid();
+            Id = id,
+            Title = dto.Title.Trim(),
+            Description = dto.Description.Trim(),
+            Steps = CreateSteps(dto.Steps, id),
+            Ingredients = CreateIngredients(dto.Ingredients, id),
+            DateAdded = DateTime.Now,
+            AuthorId = Guid.Parse("f0b3d7e5-c3d6-4f91-914d-877c1b63c1f5"),
+            Tags = await CreateArticleTagsAsync(dto.Tags, id, cancellationToken)
+        };
 
-            var articleTags = new List<ArticleTag>();
-
-            var dbTags = await _dbContext.Tags.ToListAsync();
-
-            foreach (var dtoTag in dto.Tags)
-            {
-                var tag = dbTags.FirstOrDefault(t => t.Name.ToLower() == dtoTag.Trim().ToLower());
-                if (tag != null)
-                {
-                    articleTags.Add(new ArticleTag { ArticleId = id, TagId = tag.Id });
-                }
-            }
-
-            // map dto to article
-            var articleToAdd = new Article
-            {
-                Id = id,
-                Title = dto.Title,
-                Description = dto.Description,
-                Steps = CreateSteps(dto.Steps, id),
-                Ingredients = CreateIngredients(dto.Ingredients, id),
-                DateAdded = DateTime.Now,
-                AuthorId = Guid.Parse("f0b3d7e5-c3d6-4f91-914d-877c1b63c1f5"),
-                Tags = articleTags
-            };
-
-            if (formFile != null)
-            {
-                var bytes = await GetBytesAsync(formFile, cancellationToken);
-
-                articleToAdd.Image = new ArticleImage { ArticleId = id, Image = bytes };
-            }
-
-            // add article
-            await _dbContext.Articles.AddAsync(articleToAdd, cancellationToken);
-
-            // save changes
-            await _dbContext.SaveChangesAsync(cancellationToken);
-
-            return id;
-        }
-        catch (Exception)
+        if (formFile != null)
         {
-            return null;
+            var bytes = await GetBytesAsync(formFile, cancellationToken);
+
+            articleToAdd.Image = new ArticleImage { ArticleId = id, Image = bytes };
         }
+
+        _dbContext.Articles.Add(articleToAdd);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return id;
     }
 
     public async Task<bool> UpdateArticleAsync(UpdateArticleDto dto, IFormFile? formFile, CancellationToken cancellationToken)
     {
-        try
-        {
-            var articleFromDb = await _dbContext.Articles
-           .Include(a => a.Ingredients)
-           .Include(a => a.Tags)
-           .Include(a => a.Image)
-           .Include(a => a.Steps)
-           .FirstOrDefaultAsync(a => a.Id == dto.Id);
+        var articleFromDb = await _dbContext.Articles
+            .Include(a => a.Ingredients)
+            .Include(a => a.Tags)
+            .Include(a => a.Image)
+            .Include(a => a.Steps)
+            .FirstOrDefaultAsync(a => a.Id == dto.Id, cancellationToken);
 
-            if (articleFromDb == null)
-            {
-                return false;
-            }
-
-            if (formFile != null)
-            {
-                var bytes = await GetBytesAsync(formFile, cancellationToken);
-
-                articleFromDb.Image = new ArticleImage { ArticleId = articleFromDb.Id, Image = bytes };
-            }
-
-            var articleTags = new List<ArticleTag>();
-
-            var dbTags = await _dbContext.Tags.ToListAsync();
-
-            foreach (var dtoTag in dto.Tags)
-            {
-                var tag = dbTags.FirstOrDefault(t => t.Name.ToLower() == dtoTag.Trim().ToLower());
-                if (tag != null)
-                {
-                    articleTags.Add(new ArticleTag { ArticleId = articleFromDb.Id, TagId = tag.Id });
-                }
-            }
-
-            articleFromDb.Title = dto.Title;
-            articleFromDb.Description = dto.Description;
-            articleFromDb.Steps = CreateSteps(dto.Steps, articleFromDb.Id);
-            articleFromDb.Ingredients = CreateIngredients(dto.Ingredients, articleFromDb.Id);
-            articleFromDb.Tags = articleTags;
-
-            _dbContext.SaveChanges();
-            return true;
-        }
-        catch (Exception)
+        if (articleFromDb == null)
         {
             return false;
         }
+
+        if (formFile != null)
+        {
+            var bytes = await GetBytesAsync(formFile, cancellationToken);
+
+            articleFromDb.Image = new ArticleImage { ArticleId = articleFromDb.Id, Image = bytes };
+        }
+
+        articleFromDb.Title = dto.Title.Trim();
+        articleFromDb.Description = dto.Description.Trim();
+        articleFromDb.Steps = CreateSteps(dto.Steps, articleFromDb.Id);
+        articleFromDb.Ingredients = CreateIngredients(dto.Ingredients, articleFromDb.Id);
+        articleFromDb.Tags = await CreateArticleTagsAsync(dto.Tags, articleFromDb.Id, cancellationToken);
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return true;
     }
 
     public async Task<bool> DeleteArticleAsync(Guid id, CancellationToken cancellationToken)
     {
-        try
-        {
-            var articleToDelete = await _dbContext.Articles
+        var articleToDelete = await _dbContext.Articles
             .Include(a => a.Tags)
             .Include(a => a.Steps)
             .Include(a => a.Ingredients)
             .Include(a => a.Comments)
-            .FirstOrDefaultAsync(a => a.Id == id);
+            .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
 
-            if (articleToDelete == null)
-            {
-                return false;
-            }
-
-            _dbContext.Remove(articleToDelete);
-
-            await _dbContext.SaveChangesAsync(cancellationToken);
-
-            return true;
-        }
-        catch (Exception)
+        if (articleToDelete == null)
         {
             return false;
         }
+
+        _dbContext.Remove(articleToDelete);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return true;
     }
 
     public async Task<List<Tag>> GetArticleTagsAsync(CancellationToken cancellationToken)
@@ -198,9 +145,37 @@ public class ArticleService : IArticleService
         return await _dbContext.Tags.ToListAsync(cancellationToken);
     }
 
+    public async Task<List<string>> GetUnknownTagsAsync(List<string> tags, CancellationToken cancellationToken)
+    {
+        var dbTags = await _dbContext.Tags.ToListAsync(cancellationToken);
+
+        return tags
+            .Where(tag => !dbTags.Any(dbTag => IsSameTag(dbTag, tag)))
+            .ToList();
+    }
+
+    private async Task<List<ArticleTag>> CreateArticleTagsAsync(List<string> tags, Guid articleId, CancellationToken cancellationToken)
+    {
+        var dbTags = await _dbContext.Tags.ToListAsync(cancellationToken);
+
+        // Look up each name once, so repeated names are stored only once
+        return tags
+            .Select(tag => dbTags.FirstOrDefault(dbTag => IsSameTag(dbTag, tag)))
+            .OfType<Tag>()
+            .DistinctBy(tag => tag.Id)
+            .Select(tag => new ArticleTag { ArticleId = articleId, TagId = tag.Id })
+            .ToList();
+    }
+
+    private static bool IsSameTag(Tag tag, string? name)
+    {
+        return string.Equals(tag.Name, name?.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
+
     private static List<Step> CreateSteps(List<string> steps, Guid articleId)
     {
         return steps
+            .Where(step => !string.IsNullOrWhiteSpace(step))
             .Select((step, index) => new Step { ArticleId = articleId, Name = step.Trim(), Position = index })
             .ToList();
     }

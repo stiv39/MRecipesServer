@@ -22,43 +22,35 @@ public class ArticleCommentService : IArticleCommentService
 
     public async Task<bool> CreateArticleCommentAsync(ArticleCommentRequest request, CancellationToken cancellationToken)
     {
-        try
-        {
-            var article = await _dbContext.Articles.FirstOrDefaultAsync(a => a.Id == request.ArticleId, cancellationToken: cancellationToken);
+        var articleExists = await _dbContext.Articles.AnyAsync(a => a.Id == request.ArticleId, cancellationToken);
 
-            if (article == null || string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.Description))
-            {
-                return false;
-            }
-
-            await _dbContext.ArticleComments.AddAsync(new ArticleComment { ArticleId = request.ArticleId, Name = request.Name, Description = request.Description, DateAdded = DateTime.Now }, cancellationToken);
-            await _dbContext.SaveChangesAsync(cancellationToken);
-            return true;
-        }
-        catch (Exception)
+        if (!articleExists)
         {
             return false;
         }
+
+        _dbContext.ArticleComments.Add(new ArticleComment
+        {
+            ArticleId = request.ArticleId,
+            Name = request.Name.Trim(),
+            Description = request.Description.Trim(),
+            DateAdded = DateTime.Now
+        });
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return true;
     }
 
     public async Task<bool> DeleteArticleCommentAsync(Guid id, CancellationToken cancellationToken)
     {
-        try
-        {
-            var comment = await _dbContext.ArticleComments.FirstOrDefaultAsync(c => c.Id == id);
+        var comment = await _dbContext.ArticleComments.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
 
-            if (comment == null)
-            {
-                return false;
-            }
-
-            _dbContext.Remove(comment);
-            await _dbContext.SaveChangesAsync(cancellationToken);
-            return true;
-        }
-        catch(Exception)
+        if (comment == null)
         {
             return false;
         }
+
+        _dbContext.Remove(comment);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return true;
     }
 }

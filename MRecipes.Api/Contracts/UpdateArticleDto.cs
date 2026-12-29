@@ -2,23 +2,8 @@
 
 namespace MRecipes.Api.Contracts;
 
-public class UpdateArticleDto
+public class UpdateArticleDto : AddArticleDto
 {
     [JsonPropertyName("id")]
     public Guid Id { get; set; }
-
-    [JsonPropertyName("title")]
-    public string Title { get; set; } = string.Empty;
-
-    [JsonPropertyName("description")]
-    public string Description { get; set; } = string.Empty;
-
-    [JsonPropertyName("steps")]
-    public List<string> Steps { get; set; } = [];
-
-    [JsonPropertyName("tags")]
-    public List<string> Tags { get; set; } = [];
-
-    [JsonPropertyName("ingredients")]
-    public List<string> Ingredients { get; set; } = [];
 }

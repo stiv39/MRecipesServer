@@ -9,8 +9,8 @@ public interface ITagService
 {
     Task<List<Tag>> GetTagsAsync(CancellationToken cancellationToken);
     Task CreateNewTagAsync(TagDto tagDto, CancellationToken cancellationToken);
-    Task UpdateTagAsync(TagDto tagDto, CancellationToken cancellationToken);
-    Task DeleteTagAsync(Guid id, CancellationToken cancellationToken);
+    Task<bool> UpdateTagAsync(TagDto tagDto, CancellationToken cancellationToken);
+    Task<bool> DeleteTagAsync(Guid id, CancellationToken cancellationToken);
 }
 
 public class TagService : ITagService
@@ -36,30 +36,32 @@ public class TagService : ITagService
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task UpdateTagAsync(TagDto tagDto, CancellationToken cancellationToken)
+    public async Task<bool> UpdateTagAsync(TagDto tagDto, CancellationToken cancellationToken)
     {
         var tagFromDb = await _dbContext.Tags.SingleOrDefaultAsync(x => x.Id == tagDto.TagId, cancellationToken);
 
         if (tagFromDb == null)
         {
-            throw new InvalidOperationException($"Tag with id {tagDto.TagId} does not exist");
+            return false;
         }
 
         tagFromDb.Name = tagDto.Name;
 
         await _dbContext.SaveChangesAsync(cancellationToken);
+        return true;
     }
 
-    public async Task DeleteTagAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<bool> DeleteTagAsync(Guid id, CancellationToken cancellationToken)
     {
         var tagFromDb = await _dbContext.Tags.SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
 
         if (tagFromDb == null)
         {
-            throw new InvalidOperationException($"Tag with id {id} does not exist");
+            return false;
         }
 
         _dbContext.Remove(tagFromDb);
         await _dbContext.SaveChangesAsync(cancellationToken);
+        return true;
     }
 }
